@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="data:application/json,{'name':'Lista de Compras','short_name':'Lista','display':'standalone','background_color':'%23667eea','theme_color':'%   23f093fb','orientation':'portrait'}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Compras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: none;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        select:hover {
+            transform: translateY(-2px);
+        }
+
+        button {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-clear-filter {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-clear-items {
+            background: #ff9f43;
+            color: white;
+        }
+
+        .btn-copy {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .counter {
+            background: #ffd93d;
+            padding: 10px 20px;
+            border-radius: 10px;
+            color: #333;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .items-container {
+            padding: 20px;
+        }
+
+        .category {
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .category h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            text-align: center;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .item:hover {
+            transform: translateX(5px);
+        }
+
+        .item-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .item-name {
+            font-weight: 500;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .quantity-btn:hover {
+            background: #764ba2;
+            transform: scale(1.1);
+        }
+
+        .quantity-display {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #f5576c;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4ecdc4;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: none;
+            animation: slideIn 0.3s ease;
+            max-width: 90%;
+        }
+
+        .toast.warning {
+            background: #ff9f43;
+        }
+
+        .toast.error {
+            background: #ff6b6b;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        /* Modal para copiar texto */
+        .copy-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .copy-modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .copy-modal h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .copy-modal textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 10px;
+            border: 2px solid #4ecdc4;
+            border-radius: 10px;
+            font-family: monospace;
+            resize: vertical;
+        }
+
+        .copy-modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: flex-end;
+        }
+
+        .copy-modal-buttons button {
+            padding: 10px 20px;
+        }
+
+        .btn-modal-copy {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .btn-modal-close {
+            background: #95a5a6;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .filter-group, .action-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+
+            select, button {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+
+            .item {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .category {
+                padding: 15px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .action-buttons button {
+                width: 100%;
+            }
+
+            .copy-modal-content {
+                margin: 20px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Lista de Compras</h1>
+            <div class="controls">
+                <div class="filter-group">
+                    <select id="filterType">
+                        <option value="all">Todos os Tipos</option>
+                        <option value="alimentacao">Alimentação</option>
+                        <option value="limpeza">Produtos de Limpeza</option>
+                        <option value="higiene">Higiene Pessoal</option>
+                    </select>
+                    <button class="btn-clear-filter" onclick="clearFilter()">🔄 Limpar Filtro</button>
+                </div>
+                <div class="counter" id="counter">Total: 0 itens</div>
+                <div class="action-buttons">
+                    <button class="btn-clear-items" onclick="clearSelectedItems()">🗑️ Limpar Seleção</button>
+                    <button class="btn-copy" onclick="copyItems()">📋 Copiar Itens</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="items-container">
+            <!-- Alimentação -->
+            <div class="category" data-category="alimentacao">
+                <h2>🍽️ Alimentação</h2>
+                <div class="item" data-item="arroz">
+                    <div class="item-left">
+                        <input type="checkbox" onchange="updateCounter()">
+                        <span class="item-name">Arroz</span>
+                    </div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="decreaseQuantity(this)">-</button>
+                        <span class="quantity-display">0</span>
+                        <button class="quantity-btn" onclick="increaseQuantity(this)">+</button>
+                    </div>
+                </div>
+                <div class="item" data-item="feijao">
+                    <div class="item-left">
+                        <input type="checkbox" onchange="updateCounter()">
+                        <span class="item-name">Feijão</span>
+                    </div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="decreaseQuantity(this)">-</button>
+                        <span class="quantity-display">0</span>
+                        <button class="quantity-btn" onclick="increaseQuantity(this)">+</button>
+                    </div>
+                </div>
+                <div class="item" data-item="batata">
+                    <div class="item-left">
+                        <input type="checkbox" onchange="updateCounter()">
+                        <span class="item-name">Batata</span>
+                    </div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="decreaseQuantity(this)">-</button>
+                        <span class="quantity-display">0</span>
+                        <button class="quantity-btn" onclick="increaseQuantity(this)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Produtos de Limpeza -->
+            <div class="category" data-category="limpeza">
+                <h2>🧹 Produtos de Limpeza</h2>
+                <div class="item" data-item="agua-sanitaria">
+                    <div class="item-left">
+                        <input type="checkbox" onchange="updateCounter()">
+                        <span class="item-name">Água Sanitária</span>
+                    </div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="decreaseQuantity(this)">-</button>
+                        <span class="quantity-display">0</span>
+                        <button class="quantity-btn" onclick="increaseQuantity(this)">+</button>
+                    </div>
+                </div>
+                <div class="item" data-item="sabao">
+                    <div class="item-left">
+                        <input type="checkbox" onchange="updateCounter()">
+                        <span class="item-name">Sabão</span>
+                    </div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="decreaseQuantity(this)">-</button>
+                        <span class="quantity-display">0</span>
+                        <button class="quantity-btn" onclick="increaseQuantity(this)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Higiene Pessoal -->
+            <div class="category" data-category="higiene">
+                <h2>🧼 Higiene Pessoal</h2>
+                <div class="item" data-item="papel-higienico">
+                    <div class="item-left">
+                        <input type="checkbox" onchange="updateCounter()">
+                        <span class="item-name">Papel Higiênico</span>
+                    </div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="decreaseQuantity(this)">-</button>
+                        <span class="quantity-display">0</span>
+                        <button class="quantity-btn" onclick="increaseQuantity(this)">+</button>
+                    </div>
+                </div>
+                <div class="item" data-item="pasta-dente">
+                    <div class="item-left">
+                        <input type="checkbox" onchange="updateCounter()">
+                        <span class="item-name">Pasta de Dente</span>
+                    </div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="decreaseQuantity(this)">-</button>
+                        <span class="quantity-display">0</span>
+                        <button class="quantity-btn" onclick="increaseQuantity(this)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para copiar -->
+    <div class="copy-modal" id="copyModal">
+        <div class="copy-modal-content">
+            <h3>📋 Lista pronta para copiar:</h3>
+            <textarea id="copyTextarea" readonly></textarea>
+            <div class="copy-modal-buttons">
+                <button class="btn-modal-close" onclick="closeModal()">Fechar</button>
+                <button class="btn-modal-copy" onclick="copyFromTextarea()">Copiar Texto</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        Lista copiada com sucesso! 📋
+    </div>
+
+    <script>
+        // Filtro por tipo
+        document.getElementById('filterType').addEventListener('change', function() {
+            const selectedType = this.value;
+            const categories = document.querySelectorAll('.category');
+            
+            categories.forEach(category => {
+                if (selectedType === 'all') {
+                    category.style.display = 'block';
+                } else {
+                    category.style.display = category.dataset.category === selectedType ? 'block' : 'none';
+                }
+            });
+        });
+
+        // Limpar filtro
+        function clearFilter() {
+            document.getElementById('filterType').value = 'all';
+            const categories = document.querySelectorAll('.category');
+            categories.forEach(category => {
+                category.style.display = 'block';
+            });
+        }
+
+        // Limpar itens selecionados
+        function clearSelectedItems() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            
+            if (checkboxes.length === 0) {
+                showToast('Nenhum item selecionado para limpar', 'warning');
+                return;
+            }
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+                const item = checkbox.closest('.item');
+                
+                const quantityDisplay = item.querySelector('.quantity-display');
+                quantityDisplay.textContent = '0';
+                
+                const itemNameElement = item.querySelector('.item-name');
+                itemNameElement.textContent = itemNameElement.textContent.replace(/ \(\d+\)/, '');
+            });
+            
+            updateCounter();
+            showToast('Seleção limpa com sucesso! 🗑️', 'warning');
+        }
+
+        // Aumentar quantidade
+        function increaseQuantity(btn) {
+            const display = btn.parentElement.querySelector('.quantity-display');
+            let quantity = parseInt(display.textContent);
+            quantity++;
+            display.textContent = quantity;
+            updateItemName(btn.closest('.item'));
+        }
+
+        // Diminuir quantidade
+        function decreaseQuantity(btn) {
+            const display = btn.parentElement.querySelector('.quantity-display');
+            let quantity = parseInt(display.textContent);
+            if (quantity > 0) {
+                quantity--;
+                display.textContent = quantity;
+                updateItemName(btn.closest('.item'));
+            }
+        }
+
+        // Atualizar nome do item com quantidade
+        function updateItemName(item) {
+            const checkbox = item.querySelector('input[type="checkbox"]');
+            const itemNameElement = item.querySelector('.item-name');
+            const quantity = parseInt(item.querySelector('.quantity-display').textContent);
+            const originalName = itemNameElement.textContent.replace(/ \(\d+\)/, '');
+            
+            if (checkbox.checked && quantity > 1) {
+                itemNameElement.textContent = `${originalName} (${quantity})`;
+            } else {
+                itemNameElement.textContent = originalName;
+            }
+        }
+
+        // Atualizar contador
+        function updateCounter() {
+            const checkedBoxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            document.getElementById('counter').textContent = `Total: ${checkedBoxes.length} ${checkedBoxes.length === 1 ? 'item' : 'itens'}`;
+            
+            checkedBoxes.forEach(checkbox => {
+                updateItemName(checkbox.closest('.item'));
+            });
+            
+            const uncheckedBoxes = document.querySelectorAll('input[type="checkbox"]:not(:checked)');
+            uncheckedBoxes.forEach(checkbox => {
+                const item = checkbox.closest('.item');
+                const itemNameElement = item.querySelector('.item-name');
+                itemNameElement.textContent = itemNameElement.textContent.replace(/ \(\d+\)/, '');
+            });
+        }
+
+        // Função para mostrar toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            
+            toast.className = 'toast';
+            if (type === 'warning') {
+                toast.classList.add('warning');
+            } else if (type === 'error') {
+                toast.classList.add('error');
+            }
+            
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Fechar modal
+        function closeModal() {
+            document.getElementById('copyModal').style.display = 'none';
+        }
+
+        // Copiar do textarea
+        function copyFromTextarea() {
+            const textarea = document.getElementById('copyTextarea');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999); // Para mobile
+            
+            try {
+                document.execCommand('copy');
+                showToast('Lista copiada com sucesso! 📋');
+                closeModal();
+            } catch (err) {
+                showToast('Selecione o texto e copie manualmente', 'error');
+            }
+        }
+
+        // Copiar itens selecionados (função principal)
+        function copyItems() {
+            const categories = {
+                'alimentacao': { name: '*Alimentação*', items: [] },
+                'limpeza': { name: '*Produtos de Limpeza*', items: [] },
+                'higiene': { name: '*Higiene Pessoal*', items: [] }
+            };
+
+            // Coletar itens selecionados
+            document.querySelectorAll('.category').forEach(category => {
+                const categoryType = category.dataset.category;
+                const items = category.querySelectorAll('.item');
+                
+                items.forEach(item => {
+                    const checkbox = item.querySelector('input[type="checkbox"]');
+                    if (checkbox.checked) {
+                        const itemName = item.querySelector('.item-name').textContent;
+                        const quantity = parseInt(item.querySelector('.quantity-display').textContent);
+                        
+                        let finalName = itemName.replace(/ \(\d+\)/, '');
+                        if (quantity > 1) {
+                            finalName += ` (${quantity})`;
+                        }
+                        
+                        categories[categoryType].items.push(finalName);
+                    }
+                });
+            });
+
+            // Formatar lista para WhatsApp
+            let listText = 'Lista\n\n';
+            let hasItems = false;
+
+            Object.values(categories).forEach(category => {
+                if (category.items.length > 0) {
+                    listText += category.name + '\n';
+                    category.items.forEach(item => {
+                        listText += `- ${item}\n`;
+                    });
+                    listText += '\n';
+                    hasItems = true;
+                }
+            });
+
+            if (hasItems) {
+                // Tentar método moderno primeiro
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(listText).then(() => {
+                        showToast('Lista copiada com sucesso! 📋');
+                    }).catch(() => {
+                        // Se falhar, mostrar modal
+                        showCopyModal(listText);
+                    });
+                } else {
+                    // Fallback para navegadores antigos ou contextos não seguros
+                    showCopyModal(listText);
+                }
+            } else {
+                showToast('Por favor, selecione pelo menos um item antes de copiar.', 'warning');
+            }
+        }
+
+        // Mostrar modal com texto para copiar
+        function showCopyModal(text) {
+            const modal = document.getElementById('copyModal');
+            const textarea = document.getElementById('copyTextarea');
+            textarea.value = text;
+            modal.style.display = 'block';
+            
+            // Auto-selecionar o texto
+            setTimeout(() => {
+                textarea.select();
+                textarea.setSelectionRange(0, 99999);
+            }, 100);
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('copyModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
